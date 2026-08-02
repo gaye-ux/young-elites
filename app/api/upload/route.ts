@@ -5,6 +5,7 @@ import path from "path"
 import { auth } from "@/lib/auth"
 
 export const runtime = "nodejs"
+export const maxDuration = 60
 
 export async function POST(request: Request) {
   const session = await auth()
@@ -35,18 +36,30 @@ export async function POST(request: Request) {
         contentType: file.type,
       })
       return NextResponse.json({ url: blob.url })
-    } catch {
-      // Fall through to local storage on failure.
+    } catch (err) {
+      console.error("Vercel Blob upload failed:", err)
+      return NextResponse.json(
+        { error: `Upload failed: ${err instanceof Error ? err.message : "unknown error"}` },
+        { status: 500 }
+      )
     }
   }
 
   // Local fallback (development) — saves into public/uploads.
-  const bytes = await file.arrayBuffer()
-  const buffer = Buffer.from(bytes)
-  const uploadDir = path.join(process.cwd(), "public", "uploads")
-  await mkdir(uploadDir, { recursive: true })
-  const filename = `${Date.now()}-${file.name.replace(/\s+/g, "-")}`
-  await writeFile(path.join(uploadDir, filename), buffer)
+  try {
+    const bytes = await file.arrayBuffer()
+    const buffer = Buffer.from(bytes)
+    const uploadDir = path.join(process.cwd(), "public", "uploads")
+    await mkdir(uploadDir, { recursive: true })
+    const filename = `${Date.now()}-${file.name.replace(/\s+/g, "-")}`
+    await writeFile(path.join(uploadDir, filename), buffer)
 
-  return NextResponse.json({ url: `/uploads/${filename}` })
+    return NextResponse.json({ url: `/uploads/${filename}` })
+  } catch (err) {
+    console.error("Local upload failed:", err)
+    return NextResponse.json(
+      { error: `Upload failed: ${err instanceof Error ? err.message : String(err)}` },
+      { status: 500 }
+    )
+  }
 }
