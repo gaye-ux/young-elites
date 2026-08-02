@@ -3,7 +3,7 @@
 import { useCallback, useRef, useState } from "react"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
-import { UploadCloud, Camera, X, Loader2 } from "lucide-react"
+import { UploadCloud, Camera, X, Loader2, ImagePlus, RefreshCw } from "lucide-react"
 import { toast } from "sonner"
 
 interface ImageUploadProps {
@@ -55,8 +55,21 @@ export default function ImageUpload({
     [onChange]
   )
 
+  const openCamera = () => {
+    const attr = document.createElement("input")
+    attr.type = "file"
+    attr.accept = "image/*"
+    attr.capture = "environment"
+    attr.onchange = (e: Event) => {
+      const target = e.target as HTMLInputElement
+      const file = target.files?.[0]
+      if (file) handleFile(file)
+    }
+    attr.click()
+  }
+
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <input
         ref={inputRef}
         type="file"
@@ -71,8 +84,10 @@ export default function ImageUpload({
 
       {value ? (
         <div
-          className={`relative overflow-hidden rounded-lg border bg-muted ${
-            aspect === "wide" ? "aspect-video" : "aspect-square"
+          className={`group relative w-full overflow-hidden rounded-xl border bg-muted ${
+            aspect === "wide"
+              ? "aspect-video sm:max-w-xl"
+              : "aspect-square sm:max-w-xs"
           }`}
         >
           <Image
@@ -83,22 +98,35 @@ export default function ImageUpload({
             sizes="(max-width: 768px) 100vw, 400px"
           />
           {uploading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/50">
-              <Loader2 className="h-8 w-8 animate-spin text-white" />
+            <div className="absolute inset-0 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+              <div className="flex items-center gap-2 rounded-full bg-white/10 px-4 py-2">
+                <Loader2 className="h-4 w-4 animate-spin text-white" />
+                <span className="text-sm text-white">Uploading...</span>
+              </div>
             </div>
           )}
-          <Button
-            type="button"
-            variant="secondary"
-            size="sm"
-            className="absolute right-2 top-2"
-            onClick={() => {
-              onChange("")
-            }}
-            aria-label="Remove image"
-          >
-            <X className="h-4 w-4" />
-          </Button>
+          <div className="absolute inset-0 flex items-end justify-start gap-2 bg-gradient-to-t from-black/70 via-transparent to-transparent p-3 opacity-0 transition-opacity group-hover:opacity-100">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() => inputRef.current?.click()}
+              disabled={uploading}
+            >
+              <RefreshCw className="mr-2 h-4 w-4" />
+              Replace
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              size="sm"
+              onClick={() => onChange("")}
+              disabled={uploading}
+            >
+              <X className="mr-2 h-4 w-4" />
+              Remove
+            </Button>
+          </div>
         </div>
       ) : (
         <div
@@ -120,64 +148,48 @@ export default function ImageUpload({
             const file = e.dataTransfer.files?.[0]
             if (file) handleFile(file)
           }}
-          className={`flex aspect-square cursor-pointer flex-col items-center justify-center gap-3 rounded-lg border-2 border-dashed text-center transition-colors ${
+          className={`relative flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed p-5 text-center transition-colors ${
+            aspect === "square" ? "h-36 sm:h-40" : "h-40 sm:h-48"
+          } ${
             dragging
-              ? "border-primary bg-primary/5"
-              : "border-muted-foreground/25 hover:border-primary/50 hover:bg-muted/50"
-          } ${aspect === "wide" ? "aspect-video" : "aspect-square"}`}
+              ? "border-primary bg-primary/10"
+              : "border-muted-foreground/25 hover:border-primary/60 hover:bg-muted/50"
+          }`}
         >
           {uploading ? (
             <>
               <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              <p className="text-sm text-muted-foreground">Uploading...</p>
+              <p className="text-sm font-medium">Uploading...</p>
             </>
           ) : (
             <>
-              <div className="flex items-center gap-2 text-primary">
-                <UploadCloud className="h-8 w-8" />
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-muted">
+                <ImagePlus className="h-7 w-7 text-primary" />
               </div>
               <p className="text-sm font-medium">{label}</p>
-              <p className="text-xs text-muted-foreground">Click, drop, or take a photo</p>
+              <p className="text-xs text-muted-foreground">
+                Drag &amp; drop or tap to browse
+              </p>
             </>
           )}
+
+          <div className="absolute bottom-3 right-3">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                if (dragging) return
+                openCamera()
+              }}
+              disabled={uploading}
+              className="flex items-center gap-1.5 rounded-full border bg-background/80 px-3 py-1.5 text-xs font-medium text-muted-foreground shadow-sm backdrop-blur transition-colors hover:text-foreground"
+            >
+              <Camera className="h-3.5 w-3.5" />
+              Camera
+            </button>
+          </div>
         </div>
       )}
-
-      <div className="flex gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => inputRef.current?.click()}
-          disabled={uploading}
-        >
-          <UploadCloud className="mr-2 h-4 w-4" />
-          {value ? "Replace" : "Choose file"}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          disabled={uploading}
-          onClick={() => {
-            if (inputRef.current) {
-              const attr = document.createElement("input")
-              attr.type = "file"
-              attr.accept = "image/*"
-              attr.capture = "environment"
-              attr.onchange = (e: Event) => {
-                const target = e.target as HTMLInputElement
-                const file = target.files?.[0]
-                if (file) handleFile(file)
-              }
-              attr.click()
-            }
-          }}
-        >
-          <Camera className="mr-2 h-4 w-4" />
-          Use camera
-        </Button>
-      </div>
     </div>
   )
 }
