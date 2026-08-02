@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { signOut } from "next-auth/react"
-import { LayoutDashboard, Calendar, Users, Settings, LogOut, ArrowLeft } from "lucide-react"
+import { LayoutDashboard, Calendar, Users, Image as ImageIcon, Settings, LogOut, ArrowLeft } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
@@ -11,6 +11,7 @@ const navItems = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/events", label: "Events", icon: Calendar },
   { href: "/admin/executives", label: "Executives", icon: Users },
+  { href: "/admin/gallery", label: "Gallery", icon: ImageIcon },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ]
 

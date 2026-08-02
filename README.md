@@ -35,7 +35,14 @@ Copy `.env.example` to `.env` and fill in your values:
 DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE?schema=public"
 NEXTAUTH_SECRET="generate-a-random-secret"
 NEXTAUTH_URL="http://localhost:3000"
+# Optional: enables remote image uploads to Vercel Blob.
+# Create a blob store and copy its token from https://vercel.com/docs/storage/blob
+BLOB_READ_WRITE_TOKEN=""
 ```
+
+> **Image uploads:** By default images are stored locally in `public/uploads` (development only —
+> these are served directly and won't persist on Vercel). To upload to Vercel Blob, create a blob store,
+> set `BLOB_READ_WRITE_TOKEN` in your environment, and restart the dev server.
 
 3. **Generate Prisma client and run migrations**
 
@@ -82,11 +89,12 @@ Access the admin panel at `/admin` and log in with:
 │   │   └── page.tsx       # Home page
 │   ├── admin/             # Protected admin panel
 │   │   ├── (auth)/login/  # Login page
-│   │   └── (dashboard)/   # Dashboard, Events, Executives, Settings
+│   │   └── (dashboard)/   # Dashboard, Events, Executives, Gallery, Settings
 │   └── api/               # REST API routes
 ├── components/
 │   ├── ui/                # Reusable UI components
 │   ├── admin-nav.tsx      # Admin sidebar
+│   ├── image-upload.tsx   # Image upload (click / drag-drop / camera)
 │   ├── navbar.tsx         # Public navbar
 │   ├── footer.tsx         # Site footer
 │   └── theme-provider.tsx # Dark/light mode
@@ -113,4 +121,6 @@ Access the admin panel at `/admin` and log in with:
 | `/api/executives/reorder` | PUT | Reorder executives | Yes |
 | `/api/settings` | GET/PUT | Site settings | PUT |
 | `/api/contact` | POST | Contact form | No |
+| `/api/media` | GET/POST | Gallery media | POST |
+| `/api/media/[id]` | DELETE | Remove gallery media | Yes |
 | `/api/upload` | POST | File upload | Yes |

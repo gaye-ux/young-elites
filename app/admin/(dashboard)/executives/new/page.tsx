@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent } from "@/components/ui/card"
+import ImageUpload from "@/components/image-upload"
 import { toast } from "sonner"
 
 const schema = z.object({
@@ -26,10 +27,12 @@ export default function NewExecutivePage() {
   const router = useRouter()
   const [submitting, setSubmitting] = useState(false)
 
-  const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
+  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: { order: 0 },
   })
+
+  const photoUrl = watch("photo") || ""
 
   async function onSubmit(data: FormData) {
     setSubmitting(true)
@@ -74,8 +77,12 @@ export default function NewExecutivePage() {
               <Textarea id="bio" rows={3} {...register("bio")} />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="photo">Photo URL</Label>
-              <Input id="photo" {...register("photo")} placeholder="https://..." />
+              <Label>Photo</Label>
+              <ImageUpload
+                value={photoUrl}
+                onChange={(url) => setValue("photo", url, { shouldValidate: true })}
+                label="Upload photo"
+              />
             </div>
             <div className="space-y-2">
               <Label htmlFor="order">Display Order</Label>

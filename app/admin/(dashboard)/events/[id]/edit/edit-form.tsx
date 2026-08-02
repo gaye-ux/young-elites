@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent } from "@/components/ui/card"
+import ImageUpload from "@/components/image-upload"
 import { toast } from "sonner"
 
 const schema = z.object({
@@ -27,7 +28,7 @@ export default function EditEventForm({ event }: { event: { id: string; title: s
   const router = useRouter()
   const [submitting, setSubmitting] = useState(false)
 
-  const { register, handleSubmit, formState: { errors } } = useForm<FormData>({
+  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<FormData>({
     resolver: zodResolver(schema),
     defaultValues: {
       title: event.title,
@@ -38,6 +39,8 @@ export default function EditEventForm({ event }: { event: { id: string; title: s
       published: event.published,
     },
   })
+
+  const imageUrl = watch("image") || ""
 
   async function onSubmit(data: FormData) {
     setSubmitting(true)
@@ -85,8 +88,13 @@ export default function EditEventForm({ event }: { event: { id: string; title: s
             <Input id="location" {...register("location")} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="image">Image URL</Label>
-            <Input id="image" {...register("image")} />
+            <Label>Event Image</Label>
+            <ImageUpload
+              value={imageUrl}
+              onChange={(url) => setValue("image", url, { shouldValidate: true })}
+              label="Upload event image"
+              aspect="wide"
+            />
           </div>
           <div className="flex items-center gap-2">
             <input type="checkbox" id="published" {...register("published")} className="rounded border-input" />
